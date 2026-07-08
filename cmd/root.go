@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"os"
+	"path/filepath"
 
 	"github.com/charmbracelet/log"
 	"github.com/spf13/cobra"
@@ -11,6 +12,8 @@ var (
 	knowledgeDir string
 	configDir    string
 )
+
+var defaultConfigDir = filepath.Join(os.Getenv("HOME"), ".2ndbrain")
 
 var rootCmd = &cobra.Command{
 	Use:   "2ndbrain",
@@ -26,5 +29,5 @@ func Execute() {
 
 func init() {
 	rootCmd.PersistentFlags().StringVar(&knowledgeDir, "knowledge-dir", "knowledge", "Path to knowledge base directory")
-	rootCmd.PersistentFlags().StringVar(&configDir, "config-dir", "config", "Path to config directory")
+	rootCmd.PersistentFlags().StringVar(&configDir, "config-dir", defaultConfigDir, "Path to config directory")
 }
