@@ -1,0 +1,184 @@
+# Ingestion rules for Firefox tab extraction
+# Edit this file to change what gets ingested and how it's routed.
+
+skip:
+  # Tabs matching these are never ingested
+  hosts:
+    - app.slack.com
+    - mail.google.com
+    - meet.google.com
+    - calendar.google.com
+    - web.whatsapp.com
+    - app.element.io
+    - threads.com
+    - www.threads.com
+    - www.google.com
+    - localhost
+    - vault.devshift.net
+    - app.snowflake.com
+    - wd5.myworkday.com
+    - console.cloud.google.com
+  patterns:
+    - "youtube.com/shorts/"
+    - "oauth/authorize"
+    - "session-expired"
+    - "/login?"
+    - "token="
+    - "signin&r="
+    - "moz-extension:"
+    - "/notifications?"
+
+auto_approve:
+  # These skip the inbox — go straight to knowledge base without status: inbox
+  # hosts:
+  #   - github.com/pulp/
+  #   - github.com/alcove-ai/
+  #   - github.com/decko/
+  #   - github.com/LeGambiArt/
+  # patterns:
+  #   - "redhat.atlassian.net"
+
+routing:
+  # Rules are matched top-to-bottom, first match wins.
+  # Each rule can specify: match (required), section, category, type, tags
+  # Defaults: section=bookmarks, category=uncategorized, type=Bookmark
+
+  # YouTube → transcripts
+  - match: "youtube.com/watch"
+    section: transcripts
+    type: Transcript
+    # categories:
+      # - keywords: [agent, agentic, claude, mcp, llm, codex, coding, rag, sdlc]
+      #   category: ai-engineering
+      # - keywords: [system design, async, caching, load balanc, distributed]
+      #   category: system-design
+      # - keywords: [security, cve, vulnerability, exploit]
+      #   category: software-engineering
+      # - keywords: [open source, open-source, oss, license]
+      #   category: open-source
+    # default_category: uncategorized
+
+  # Academic papers
+  # - match: "arxiv.org"
+  #   section: bookmarks
+  #   category: research-papers
+  #   type: Paper
+
+  # Google Docs
+  # - match: "docs.google.com/document"
+  #   section: bookmarks
+  #   category: work-internal
+  #   type: Document
+
+  - match: "docs.google.com/presentation"
+    section: bookmarks
+    category: work-internal
+    type: Document
+
+  - match: "docs.google.com/spreadsheets"
+    section: bookmarks
+    category: work-internal
+    type: Document
+
+  # Internal tools
+  - match: "gitlab.cee.redhat.com"
+    section: bookmarks
+    category: work-internal
+    type: Bookmark
+
+  - match: "source.redhat.com"
+    section: bookmarks
+    category: work-internal
+    type: Bookmark
+
+  - match: "snowflake.com"
+    section: bookmarks
+    category: work-internal
+    type: Bookmark
+
+  - match: "redhat.atlassian.net"
+    section: bookmarks
+    category: work-internal
+    type: Ticket
+
+  # GitHub
+  - match: "github.com"
+    section: bookmarks
+    type_rules:
+      - pattern: "/pull/"
+        type: PR
+      - pattern: "/issues/"
+        type: Issue
+    default_type: Repository
+    categories:
+      - keywords: [agent, mcp, claude, llm, ai, skill, coding]
+        category: ai-engineering
+      - keywords: [security, cve, vuln, scan, gitleaks]
+        category: security
+    default_category: open-source
+
+  # Blogs and articles
+  - match_any:
+      - "medium.com"
+      - "substack.com"
+      - "blogspot.com"
+      - ".blog/"
+      - "/blog/"
+      - "/posts/"
+      - "/post/"
+    section: bookmarks
+    category: tech-articles
+    type: Article
+
+  # Red Hat public
+  - match: "developers.redhat.com"
+    section: bookmarks
+    category: redhat-ecosystem
+    type: Article
+
+  # AI-related (catch-all by title keywords)
+  - match_title: [agent, agentic, claude, mcp, llm, "ai coding", "ai-native"]
+    section: bookmarks
+    category: ai-engineering
+    type: Article
+
+tag_rules:
+  # Auto-tag based on URL or title keywords
+  - keyword: agent
+    tag: ai-agents
+  - keyword: agentic
+    tag: agentic-ai
+  - keyword: mcp
+    tag: mcp
+  - keyword: claude
+    tag: claude
+  - keyword: llm
+    tag: llm
+  - keyword: rag
+    tag: rag
+  - keyword: security
+    tag: security
+  - keyword: cve
+    tag: security
+  - keyword: "open source"
+    tag: open-source
+  - keyword: "open-source"
+    tag: open-source
+  - keyword: pulp
+    tag: pulp
+  - keyword: keylime
+    tag: keylime
+  - keyword: kubernetes
+    tag: kubernetes
+  - keyword: docker
+    tag: docker
+  - keyword: python
+    tag: python
+  - keyword: rust
+    tag: rust
+  - keyword: golang
+    tag: golang
+  - url_contains: "github.com"
+    tag: github
+  - url_contains: "redhat.com"
+    tag: red-hat
