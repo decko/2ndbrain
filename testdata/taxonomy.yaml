@@ -1,0 +1,248 @@
+# Taxonomy for 2ndbrain knowledge base
+# Categories are mandatory (pick one). Tags are preferred (add new only if nothing fits).
+
+categories:
+  - ai-engineering        # Agents, LLMs, RAG, MCP, prompt engineering, coding agents
+  - software-engineering  # SDLC, code review, TDD, architecture, design patterns
+  - infrastructure        # Kubernetes, OpenShift, CI/CD, containers, cloud, observability
+  - security              # CVEs, vulnerabilities, supply chain, AI safety, auth
+  - open-source           # OSS projects, communities, licensing, contributions
+  - data-engineering      # Data pipelines, databases, analytics, ML/DL
+  - knowledge-management  # Second brain, wikis, note-taking, OKF, documentation
+  - work-internal         # Red Hat, Pulp, Alcove, internal tools, Jira, GitLab
+  - personal-development  # Productivity, learning, career, time management
+  - culture               # Politics, music, entertainment, science
+  - economics             # Political economy, capitalism, markets, econometrics
+  - academic-research     # Papers, studies, scientific publications across any field
+
+tags:
+  # AI / Agents
+  - ai-agents
+  - agentic-ai
+  - llm
+  - rag
+  - mcp
+  - claude
+  - codex
+  - deepseek
+  - prompt-engineering
+  - prompt-injection
+  - ai-safety
+  - ai-governance
+  - local-llm
+  - open-weights
+  - context-management
+  - multi-agent
+
+  # Software
+  - developer-tools
+  - code-review
+  - tdd
+  - sdlc
+  - software-engineering
+  - system-design
+  - design-systems
+  - automation
+  - cli-tool
+  - organizational-design
+
+  # Languages
+  - go
+  - python
+  - rust
+  - typescript
+
+  # Infrastructure
+  - kubernetes
+  - openshift
+  - openshift-ai
+  - ci-cd
+  - observability
+  - docker
+  - aws
+  - cloud-native
+
+  # Security
+  - security
+  - supply-chain-security
+  - cve
+
+  # Data
+  - machine-learning
+  - data-science
+  - deep-learning
+
+  # Knowledge
+  - knowledge-management
+  - second-brain
+  - markdown
+  - open-knowledge-format
+
+  # Red Hat / Work
+  - red-hat
+  - pulp
+  - open-source
+
+  # Knowledge / Docs
+  - documentation
+
+  # Personal
+  - productivity
+  - rural-living
+  - brazil-politics
+
+synonyms:
+  # AI agents
+  ai-agent: ai-agents
+  ai-coding-agents: ai-agents
+  ai-coding-agent: ai-agents
+  coding-agents: ai-agents
+  autonomous-agents: ai-agents
+  agent-engineering: ai-agents
+  agents: ai-agents
+  agent-harness: ai-agents
+  ai-agent-harness: ai-agents
+
+  # Agentic
+  agentic-coding: agentic-ai
+  agentic-sdlc: agentic-ai
+  agentic-workflows: agentic-ai
+  agentic-development: agentic-ai
+
+  # LLM
+  llm-agents: llm
+  llm-tooling: llm
+  llm-security: llm
+  llm-observability: llm
+  llm-coding: llm
+  LLM-coding: llm
+  llm-software-engineering: software-engineering
+
+  # MCP
+  mcp-server: mcp
+  mcp-servers: mcp
+  mcp-security: mcp
+  model-context-protocol: mcp
+
+  # Claude
+  claude-code: claude
+  claude-code-plugins: claude
+  claude-code-skills: claude
+  claude-md: claude
+  anthropic: claude
+  claude-opus: claude
+
+  # Developer tools
+  developer-tooling: developer-tools
+  developer-productivity: developer-tools
+  developer-experience: developer-tools
+
+  # Go
+  golang: go
+
+  # Observability
+  distributed-tracing: observability
+  apm: observability
+  x-ray: observability
+  opentelemetry: observability
+  instrumentation: observability
+  monitoring: observability
+
+  # Kubernetes
+  k8s: kubernetes
+
+  # Security
+  vulnerability: security
+  vulnerability-detection: security
+  ai-security: security
+  cicd-security: security
+  ai-security-scanning: security
+  security-scanning: security
+
+  # RAG
+  RAG: rag
+  semantic-search: rag
+  vector-search: rag
+  information-retrieval: rag
+  vector-database: rag
+  vector-databases: rag
+
+  # Governance
+  agent-governance: ai-governance
+  ai-agent-governance: ai-governance
+
+  # Automation
+  github-automation: automation
+  workflow-automation: automation
+  ai-automation: automation
+
+  # CI/CD
+  ci-cd-automation: ci-cd
+  github-action: ci-cd
+  github-actions: ci-cd
+
+  # Code review
+  ai-code-review: code-review
+
+  # Knowledge management
+  ai-knowledge-management: knowledge-management
+
+  # Productivity
+  ai-productivity: productivity
+
+  # CLI
+  cli: cli-tool
+  cli-tooling: cli-tool
+
+  # Multi-agent
+  multi-agent-systems: multi-agent
+
+  # Red Hat
+  redhat-ecosystem: red-hat
+  enterprise-ai: red-hat
+  ai-engineering: ai-agents
+  red-hat-ai: red-hat
+
+  # OpenShift AI
+  rhoai: openshift-ai
+  opendatahub: openshift-ai
+
+  # Pulp
+  pulpcore: pulp
+
+  # Open source
+  open-source-ai: open-source
+
+  # Org design
+  org-design: organizational-design
+
+  # Governance
+  governance: ai-governance
+
+  # TDD
+  atdd: tdd
+
+  # AI Safety
+  llm-guardrails: ai-safety
+  guardrails: ai-safety
+
+  # Code review
+  llm-code-analysis: code-review
+  code-analysis: code-review
+
+  # Context management
+  context-engine: context-management
+  context-engineering: context-management
+
+  # Red Hat
+  red-hat-ccs: red-hat
+
+  # Automation
+  rhel-automation: automation
+
+  # Observability
+  ADOT: observability
+  adot: observability
+
+  # Brazil
+  brazilian-politics: brazil-politics
