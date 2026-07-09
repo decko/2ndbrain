@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 
@@ -20,6 +21,13 @@ var rootCmd = &cobra.Command{
 	PersistentPreRunE: func(command *cobra.Command, args []string) error {
 		if command.Name() == "init" || command.Name() == "version" || command.Name() == "help" {
 			return nil
+		}
+
+		if !command.Flags().Changed("config-dir") {
+			localDir := filepath.Join(".", config.DirName)
+			if _, err := os.Stat(localDir); err == nil {
+				configDir = localDir
+			}
 		}
 
 		if !command.Flags().Changed("knowledge-dir") {
@@ -44,5 +52,5 @@ func Execute() {
 
 func init() {
 	rootCmd.PersistentFlags().StringVar(&knowledgeDir, "knowledge-dir", "", "Path to knowledge base directory")
-	rootCmd.PersistentFlags().StringVar(&configDir, "config-dir", config.Dir, "Path to config directory")
+	rootCmd.PersistentFlags().StringVar(&configDir, "config-dir", config.GlobalDir, "Path to config directory")
 }

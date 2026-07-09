@@ -36,6 +36,7 @@ func runInit(command *cobra.Command, args []string) error {
 	}
 
 	knowledgePath := filepath.Join(absPath, "knowledge")
+	localConfigDir := filepath.Join(absPath, config.DirName)
 
 	fmt.Printf("Initializing knowledge base at %s\n\n", absPath)
 
@@ -52,12 +53,12 @@ func runInit(command *cobra.Command, args []string) error {
 		log.Info("Created", "dir", filepath.Join("knowledge", subdir))
 	}
 
-	if err := os.MkdirAll(config.Dir, 0o755); err != nil {
+	if err := os.MkdirAll(localConfigDir, 0o755); err != nil {
 		return fmt.Errorf("create config dir: %w", err)
 	}
 
 	writeDefault := func(filename string, content []byte) error {
-		path := filepath.Join(config.Dir, filename)
+		path := filepath.Join(localConfigDir, filename)
 		if _, err := os.Stat(path); err == nil {
 			log.Info("Config exists, skipping", "file", filename)
 			return nil
@@ -77,12 +78,12 @@ func runInit(command *cobra.Command, args []string) error {
 	}
 
 	cfg := &config.Config{KnowledgeDir: knowledgePath}
-	if err := config.Save(cfg); err != nil {
+	if err := config.Save(localConfigDir, cfg); err != nil {
 		return fmt.Errorf("save config: %w", err)
 	}
 	log.Info("Saved config", "knowledge_dir", knowledgePath)
 
 	fmt.Printf("\nKnowledge base ready at %s\n", knowledgePath)
-	fmt.Printf("Config saved to %s\n", config.Dir)
+	fmt.Printf("Config saved to %s\n", localConfigDir)
 	return nil
 }

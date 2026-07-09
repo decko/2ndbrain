@@ -1,3 +1,5 @@
 2ndbrain
 *.exe
 testdata/recovery.jsonlz4
+knowledge/
+.2ndbrain/
