@@ -14,6 +14,7 @@ var GlobalDir = filepath.Join(os.Getenv("HOME"), DirName)
 
 type Config struct {
 	KnowledgeDir string `yaml:"knowledge_dir"`
+	EnrichModel  string `yaml:"enrich_model,omitempty"`
 }
 
 func Load() (*Config, error) {
