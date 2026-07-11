@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/charmbracelet/log"
 	"github.com/spf13/cobra"
@@ -84,10 +85,16 @@ func enrichFile(filePath string, model string) error {
 	}
 
 	extractedContent := extractContent(content)
+	wordCount := len(strings.Fields(extractedContent))
+
+	if wordCount < 10 {
+		log.Warn("Insufficient content, skipping", "file", filepath.Base(filePath), "words", wordCount)
+		return nil
+	}
 
 	prompt := enrich.BuildPrompt(doc.Title, doc.Resource, extractedContent, tax.Categories, tax.Tags)
 
-	log.Info("Enriching", "file", filepath.Base(filePath), "model", model)
+	log.Info("Enriching", "file", filepath.Base(filePath), "model", model, "words", wordCount)
 	rawResponse, err := enrich.CallClaude(prompt, model)
 	if err != nil {
 		return fmt.Errorf("claude: %w", err)
@@ -95,6 +102,7 @@ func enrichFile(filePath string, model string) error {
 
 	result, err := enrich.ParseResponse(rawResponse)
 	if err != nil {
+		logFailedResponse(filePath, rawResponse)
 		return fmt.Errorf("parse AI response: %w", err)
 	}
 
@@ -133,4 +141,23 @@ func truncateText(text string, maxLen int) string {
 		return text
 	}
 	return text[:maxLen] + "..."
+}
+
+func logFailedResponse(filePath string, rawResponse string) {
+	logDir := filepath.Join(configDir, "logs")
+	os.MkdirAll(logDir, 0o755)
+	logPath := filepath.Join(logDir, "enrich.log")
+
+	entry := fmt.Sprintf("[%s] %s\n  Response: %s\n\n",
+		time.Now().Format(time.RFC3339), filepath.Base(filePath),
+		truncateText(strings.TrimSpace(rawResponse), 500))
+
+	logFile, err := os.OpenFile(logPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return
+	}
+	defer logFile.Close()
+	logFile.WriteString(entry)
+
+	log.Info("Failed response logged", "log", logPath)
 }
