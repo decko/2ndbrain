@@ -32,39 +32,42 @@ func init() {
 }
 
 func runServe(command *cobra.Command, args []string) error {
-	absKnowledgeDir, err := filepath.Abs(knowledgeDir)
+	docsDir := knowledgeDir
+	if docsDir == "" {
+		docsDir = "knowledge"
+	}
+	absDocsDir, err := filepath.Abs(docsDir)
 	if err != nil {
 		return fmt.Errorf("resolve knowledge dir: %w", err)
 	}
 
 	localConfigDir := filepath.Join(".", brainconfig.DirName)
 	if _, err := os.Stat(localConfigDir); os.IsNotExist(err) {
-		cfg, loadErr := brainconfig.Load()
-		if loadErr != nil || cfg == nil {
-			return fmt.Errorf("no knowledge dir configured — run: 2ndbrain init")
-		}
 		localConfigDir = brainconfig.GlobalDir
 	}
-
-	wikiDataDir := filepath.Join(localConfigDir, "wiki")
-	if err := os.MkdirAll(filepath.Join(wikiDataDir, "pages", "home"), 0o755); err != nil {
-		return fmt.Errorf("create wiki data dir: %w", err)
+	absConfigDir, err := filepath.Abs(localConfigDir)
+	if err != nil {
+		return fmt.Errorf("resolve config dir: %w", err)
 	}
-	if err := os.MkdirAll(filepath.Join(wikiDataDir, "temp"), 0o755); err != nil {
+
+	if err := os.MkdirAll(filepath.Join(absConfigDir, "pages", "home"), 0o755); err != nil {
+		return fmt.Errorf("create wiki pages dir: %w", err)
+	}
+	if err := os.MkdirAll(filepath.Join(absConfigDir, "temp"), 0o755); err != nil {
 		return fmt.Errorf("create wiki temp dir: %w", err)
 	}
 
-	ensureHomepage(wikiDataDir)
+	ensureHomepage(absConfigDir)
 
-	wikiConfigPath := filepath.Join(wikiDataDir, "config.yaml")
+	wikiConfigPath := filepath.Join(absConfigDir, "config.yaml")
 	*wikiconfig.ConfigFilePath = wikiConfigPath
 
 	wikicfg := &wikiconfig.Config{}
 	wikicfg.Server.Host = serveHost
 	wikicfg.Server.Port = servePort
 	wikicfg.Server.AllowInsecureCookies = true
-	wikicfg.Wiki.RootDir = wikiDataDir
-	wikicfg.Wiki.DocumentsDir = absKnowledgeDir
+	wikicfg.Wiki.RootDir = absConfigDir
+	wikicfg.Wiki.DocumentsDir = absDocsDir
 	wikicfg.Wiki.Title = "2ndbrain"
 	wikicfg.Wiki.Timezone = "America/Sao_Paulo"
 	wikicfg.Wiki.Language = "en"
@@ -78,7 +81,7 @@ func runServe(command *cobra.Command, args []string) error {
 	}
 
 	addr := fmt.Sprintf("%s:%d", serveHost, servePort)
-	log.Info("Starting wiki", "addr", addr, "knowledge", absKnowledgeDir)
+	log.Info("Starting wiki", "addr", addr, "knowledge", absDocsDir)
 	fmt.Printf("Wiki available at http://%s/\n", addr)
 
 	if err := http.ListenAndServe(addr, handler); err != nil {
@@ -87,8 +90,8 @@ func runServe(command *cobra.Command, args []string) error {
 	return nil
 }
 
-func ensureHomepage(wikiDataDir string) {
-	homePath := filepath.Join(wikiDataDir, "pages", "home", "document.md")
+func ensureHomepage(configDir string) {
+	homePath := filepath.Join(configDir, "pages", "home", "document.md")
 	if _, err := os.Stat(homePath); err == nil {
 		return
 	}
