@@ -77,6 +77,20 @@ func runInit(command *cobra.Command, args []string) error {
 		return err
 	}
 
+	wikiDataDir := filepath.Join(localConfigDir, "wiki", "pages", "home")
+	if err := os.MkdirAll(wikiDataDir, 0o755); err != nil {
+		return fmt.Errorf("create wiki data dir: %w", err)
+	}
+
+	homePath := filepath.Join(wikiDataDir, "document.md")
+	if _, err := os.Stat(homePath); os.IsNotExist(err) {
+		homeContent := "# Welcome to 2ndbrain\n\nYour personal knowledge base.\n\nBrowse your knowledge in the sidebar, or use the search.\n"
+		if err := os.WriteFile(homePath, []byte(homeContent), 0o644); err != nil {
+			return fmt.Errorf("write homepage: %w", err)
+		}
+		log.Info("Created wiki homepage")
+	}
+
 	cfg := &config.Config{KnowledgeDir: knowledgePath}
 	if err := config.Save(localConfigDir, cfg); err != nil {
 		return fmt.Errorf("save config: %w", err)
