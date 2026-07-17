@@ -5,11 +5,11 @@ go 1.26.4
 require (
 	github.com/charmbracelet/lipgloss v1.1.0
 	github.com/charmbracelet/log v1.0.0
+	github.com/decko/wiki-go v0.2.0
 	github.com/markusmobius/go-trafilatura v1.12.2
 	github.com/pierrec/lz4/v4 v4.1.27
 	github.com/spf13/cobra v1.10.2
 	gopkg.in/yaml.v3 v3.0.1
-	wiki-go v0.0.0-00010101000000-000000000000
 )
 
 require (
@@ -56,5 +56,3 @@ require (
 	golang.org/x/sys v0.43.0 // indirect
 	golang.org/x/text v0.36.0 // indirect
 )
-
-replace wiki-go => ../wiki-go

@@ -10,8 +10,8 @@ import (
 	"github.com/spf13/cobra"
 
 	brainconfig "github.com/decko/2ndbrain/internal/config"
-	wikiconfig "wiki-go/config"
-	"wiki-go/server"
+	wikiconfig "github.com/decko/wiki-go/config"
+	"github.com/decko/wiki-go/server"
 )
 
 var (
