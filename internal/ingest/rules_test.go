@@ -62,10 +62,10 @@ func TestCategorize(t *testing.T) {
 		wantType    string
 	}{
 		{"AI Agent Tutorial", "https://www.youtube.com/watch?v=abc", "transcripts", "", "Transcript"},
-		{"Pulp PR #1234", "https://github.com/pulp/pulpcore/pull/1234", "bookmarks", "open-source", "PR"},
+		{"Example PR #1234", "https://github.com/org/project/pull/1234", "bookmarks", "open-source", "PR"},
 		{"Security CVE Scanner", "https://github.com/org/security-tool/issues/5", "bookmarks", "security", "Issue"},
 		{"Cool Blog Post", "https://medium.com/cool-post", "bookmarks", "tech-articles", "Article"},
-		{"Jira Board", "https://jira.example.com/browse/PROJ-123", "bookmarks", "work-internal", "Ticket"},
+		{"Jira Board", "https://jira.example.com/browse/PROJ-123", "bookmarks", "uncategorized", "Bookmark"},
 		{"Claude Code Agents", "https://example.com/article", "bookmarks", "ai-engineering", "Article"},
 		{"Random Page", "https://random.example.com/page", "bookmarks", "uncategorized", "Bookmark"},
 	}

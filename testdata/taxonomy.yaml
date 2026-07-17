@@ -9,11 +9,7 @@ categories:
   - open-source           # OSS projects, communities, licensing, contributions
   - data-engineering      # Data pipelines, databases, analytics, ML/DL
   - knowledge-management  # Second brain, wikis, note-taking, OKF, documentation
-  - work-internal         # Red Hat, Pulp, Alcove, internal tools, Jira, GitLab
   - personal-development  # Productivity, learning, career, time management
-  - culture               # Politics, music, entertainment, science
-  - economics             # Political economy, capitalism, markets, econometrics
-  - academic-research     # Papers, studies, scientific publications across any field
 
 tags:
   # AI / Agents
@@ -55,7 +51,6 @@ tags:
   # Infrastructure
   - kubernetes
   - openshift
-  - openshift-ai
   - ci-cd
   - observability
   - docker
@@ -78,9 +73,7 @@ tags:
   - markdown
   - open-knowledge-format
 
-  # Red Hat / Work
-  - red-hat
-  - pulp
+  # Open Source
   - open-source
 
   # Knowledge / Docs
@@ -88,8 +81,6 @@ tags:
 
   # Personal
   - productivity
-  - rural-living
-  - brazil-politics
 
 synonyms:
   # AI agents
@@ -197,18 +188,7 @@ synonyms:
   # Multi-agent
   multi-agent-systems: multi-agent
 
-  # Red Hat
-  redhat-ecosystem: red-hat
-  enterprise-ai: red-hat
   ai-engineering: ai-agents
-  red-hat-ai: red-hat
-
-  # OpenShift AI
-  rhoai: openshift-ai
-  opendatahub: openshift-ai
-
-  # Pulp
-  pulpcore: pulp
 
   # Open source
   open-source-ai: open-source
@@ -234,15 +214,3 @@ synonyms:
   context-engine: context-management
   context-engineering: context-management
 
-  # Red Hat
-  red-hat-ccs: red-hat
-
-  # Automation
-  rhel-automation: automation
-
-  # Observability
-  ADOT: observability
-  adot: observability
-
-  # Brazil
-  brazilian-politics: brazil-politics

@@ -14,10 +14,6 @@ skip:
     - www.threads.com
     - www.google.com
     - localhost
-    - vault.devshift.net
-    - app.snowflake.com
-    - wd5.myworkday.com
-    - console.cloud.google.com
   patterns:
     - "youtube.com/shorts/"
     - "oauth/authorize"
@@ -31,12 +27,9 @@ skip:
 auto_approve:
   # These skip the inbox — go straight to knowledge base without status: inbox
   # hosts:
-  #   - github.com/pulp/
-  #   - github.com/alcove-ai/
-  #   - github.com/decko/
-  #   - github.com/LeGambiArt/
+  #   - github.com/your-org/
   # patterns:
-  #   - "redhat.atlassian.net"
+  #   - "your-jira.atlassian.net"
 
 routing:
   # Rules are matched top-to-bottom, first match wins.
@@ -72,34 +65,13 @@ routing:
 
   - match: "docs.google.com/presentation"
     section: bookmarks
-    category: work-internal
+    category: uncategorized
     type: Document
 
   - match: "docs.google.com/spreadsheets"
     section: bookmarks
-    category: work-internal
+    category: uncategorized
     type: Document
-
-  # Internal tools
-  - match: "gitlab.cee.redhat.com"
-    section: bookmarks
-    category: work-internal
-    type: Bookmark
-
-  - match: "source.redhat.com"
-    section: bookmarks
-    category: work-internal
-    type: Bookmark
-
-  - match: "snowflake.com"
-    section: bookmarks
-    category: work-internal
-    type: Bookmark
-
-  - match: "redhat.atlassian.net"
-    section: bookmarks
-    category: work-internal
-    type: Ticket
 
   # GitHub
   - match: "github.com"
@@ -130,12 +102,6 @@ routing:
     category: tech-articles
     type: Article
 
-  # Red Hat public
-  - match: "developers.redhat.com"
-    section: bookmarks
-    category: redhat-ecosystem
-    type: Article
-
   # AI-related (catch-all by title keywords)
   - match_title: [agent, agentic, claude, mcp, llm, "ai coding", "ai-native"]
     section: bookmarks
@@ -164,8 +130,6 @@ tag_rules:
     tag: open-source
   - keyword: "open-source"
     tag: open-source
-  - keyword: pulp
-    tag: pulp
   - keyword: keylime
     tag: keylime
   - keyword: kubernetes
@@ -180,5 +144,3 @@ tag_rules:
     tag: golang
   - url_contains: "github.com"
     tag: github
-  - url_contains: "redhat.com"
-    tag: red-hat
