@@ -22,8 +22,6 @@ var (
 	ffProfileFlag string
 )
 
-var defaultFFProfile = filepath.Join(os.Getenv("HOME"), ".mozilla/firefox/RedHat.default")
-
 var ingestTabsCmd = &cobra.Command{
 	Use:   "tabs",
 	Short: "Ingest new Firefox tabs into the knowledge base",
@@ -33,7 +31,7 @@ var ingestTabsCmd = &cobra.Command{
 func init() {
 	ingestCmd.AddCommand(ingestTabsCmd)
 	ingestTabsCmd.Flags().BoolVar(&writeFlag, "write", false, "Write new concepts to knowledge base (default: dry run)")
-	ingestTabsCmd.Flags().StringVar(&ffProfileFlag, "firefox-profile", "", "Firefox profile directory (default: ~/.mozilla/firefox/RedHat.default)")
+	ingestTabsCmd.Flags().StringVar(&ffProfileFlag, "firefox-profile", "", "Firefox profile directory (auto-detected if not set)")
 }
 
 var (
@@ -43,10 +41,32 @@ var (
 
 var notificationCountRegexp = regexp.MustCompile(`^\(\d+\)\s*`)
 
+func detectFirefoxProfile() string {
+	firefoxDir := filepath.Join(os.Getenv("HOME"), ".mozilla", "firefox")
+	entries, err := os.ReadDir(firefoxDir)
+	if err != nil {
+		return ""
+	}
+	for _, entry := range entries {
+		if entry.IsDir() && strings.HasSuffix(entry.Name(), ".default-release") {
+			return filepath.Join(firefoxDir, entry.Name())
+		}
+	}
+	for _, entry := range entries {
+		if entry.IsDir() && strings.Contains(entry.Name(), ".default") {
+			return filepath.Join(firefoxDir, entry.Name())
+		}
+	}
+	return ""
+}
+
 func runIngestTabs(command *cobra.Command, args []string) error {
 	profile := ffProfileFlag
 	if profile == "" {
-		profile = defaultFFProfile
+		profile = detectFirefoxProfile()
+		if profile == "" {
+			return fmt.Errorf("no Firefox profile found — use --firefox-profile to specify one")
+		}
 	}
 	recoveryPath := filepath.Join(profile, "sessionstore-backups", "recovery.jsonlz4")
 

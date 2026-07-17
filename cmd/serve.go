@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/charmbracelet/log"
 	"github.com/spf13/cobra"
@@ -74,7 +75,7 @@ func runServe(command *cobra.Command, args []string) error {
 	}
 	wikicfg.Wiki.DocumentsDir = relDocsDir
 	wikicfg.Wiki.Title = "2ndbrain"
-	wikicfg.Wiki.Timezone = "America/Sao_Paulo"
+	wikicfg.Wiki.Timezone = time.Now().Location().String()
 	wikicfg.Wiki.Language = "en"
 	wikicfg.Wiki.LogLevel = "info"
 	wikicfg.Wiki.MaxVersions = 10

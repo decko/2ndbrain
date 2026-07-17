@@ -65,7 +65,7 @@ func TestCategorize(t *testing.T) {
 		{"Pulp PR #1234", "https://github.com/pulp/pulpcore/pull/1234", "bookmarks", "open-source", "PR"},
 		{"Security CVE Scanner", "https://github.com/org/security-tool/issues/5", "bookmarks", "security", "Issue"},
 		{"Cool Blog Post", "https://medium.com/cool-post", "bookmarks", "tech-articles", "Article"},
-		{"Jira Board", "https://redhat.atlassian.net/browse/PULP-123", "bookmarks", "work-internal", "Ticket"},
+		{"Jira Board", "https://jira.example.com/browse/PROJ-123", "bookmarks", "work-internal", "Ticket"},
 		{"Claude Code Agents", "https://example.com/article", "bookmarks", "ai-engineering", "Article"},
 		{"Random Page", "https://random.example.com/page", "bookmarks", "uncategorized", "Bookmark"},
 	}

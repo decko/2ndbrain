@@ -36,7 +36,7 @@ auto_approve:
   #   - github.com/decko/
   #   - github.com/LeGambiArt/
   # patterns:
-  #   - "redhat.atlassian.net"
+  #   - "jira.example.com"
 
 routing:
   # Rules are matched top-to-bottom, first match wins.
@@ -96,7 +96,7 @@ routing:
     category: work-internal
     type: Bookmark
 
-  - match: "redhat.atlassian.net"
+  - match: "jira.example.com"
     section: bookmarks
     category: work-internal
     type: Ticket
