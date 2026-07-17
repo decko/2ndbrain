@@ -67,7 +67,12 @@ func runServe(command *cobra.Command, args []string) error {
 	wikicfg.Server.Port = servePort
 	wikicfg.Server.AllowInsecureCookies = true
 	wikicfg.Wiki.RootDir = absConfigDir
-	wikicfg.Wiki.DocumentsDir = absDocsDir
+
+	relDocsDir, err := filepath.Rel(absConfigDir, absDocsDir)
+	if err != nil {
+		return fmt.Errorf("compute relative docs path: %w", err)
+	}
+	wikicfg.Wiki.DocumentsDir = relDocsDir
 	wikicfg.Wiki.Title = "2ndbrain"
 	wikicfg.Wiki.Timezone = "America/Sao_Paulo"
 	wikicfg.Wiki.Language = "en"
