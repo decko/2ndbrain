@@ -13,8 +13,16 @@ const DirName = ".2ndbrain"
 var GlobalDir = filepath.Join(os.Getenv("HOME"), DirName)
 
 type Config struct {
-	KnowledgeDir string `yaml:"knowledge_dir"`
-	EnrichModel  string `yaml:"enrich_model,omitempty"`
+	KnowledgeDir         string `yaml:"knowledge_dir"`
+	EnrichModel          string `yaml:"enrich_model,omitempty"`
+	EnrichBaseURL        string `yaml:"enrich_base_url,omitempty"`
+	EnrichAPIKeyEnv      string `yaml:"enrich_api_key_env,omitempty"`
+	EnrichTimeoutSeconds int    `yaml:"enrich_timeout_seconds,omitempty"`
+}
+
+// LoadFrom reads configuration from dir, returning nil config when absent.
+func LoadFrom(dir string) (*Config, error) {
+	return loadFrom(dir)
 }
 
 func Load() (*Config, error) {

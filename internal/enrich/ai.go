@@ -3,10 +3,9 @@ package enrich
 import (
 	"encoding/json"
 	"fmt"
-	"os/exec"
 	"regexp"
 	"strings"
-	"time"
+	"unicode/utf8"
 )
 
 // EnrichmentResult holds the structured output from AI enrichment.
@@ -22,10 +21,10 @@ type EnrichmentResult struct {
 
 const maxContentChars = 4000
 
-// BuildPrompt constructs the prompt sent to claude -p for content enrichment.
+// BuildPrompt constructs the prompt sent to the enrichment model.
 func BuildPrompt(title string, resourceURL string, content string, categories []string, tags []string) string {
-	if len(content) > maxContentChars {
-		content = content[:maxContentChars]
+	if utf8.RuneCountInString(content) > maxContentChars {
+		content = string([]rune(content)[:maxContentChars])
 	}
 
 	categoriesList := strings.Join(categories, ", ")
@@ -57,50 +56,101 @@ Return this exact JSON structure with all fields filled:
 }`, title, resourceURL, content, categoriesList, tagsList)
 }
 
-var codeFenceRegexp = regexp.MustCompile("(?s)```json\\s*(.*?)\\s*```")
+var codeFenceRegexp = regexp.MustCompile("(?s)```(?:json)?\\s*(.*?)\\s*```")
+var thinkRegexp = regexp.MustCompile("(?s)<think>.*?</think>")
 
-// ParseResponse extracts and parses JSON from a claude -p response,
-// stripping markdown fences if present.
+// ParseResponse extracts and parses JSON from an AI response,
+// stripping markdown fences and reasoning blocks if present.
 func ParseResponse(raw string) (*EnrichmentResult, error) {
 	raw = strings.TrimSpace(raw)
-
-	if match := codeFenceRegexp.FindStringSubmatch(raw); len(match) == 2 {
-		raw = match[1]
+	if raw == "" {
+		return nil, fmt.Errorf("empty AI response")
 	}
 
-	start := strings.Index(raw, "{")
-	if start == -1 {
-		return nil, fmt.Errorf("no JSON object found in response")
+	unfenced := thinkRegexp.ReplaceAllString(raw, "")
+	candidates := []string{strings.TrimSpace(unfenced)}
+
+	for _, match := range codeFenceRegexp.FindAllStringSubmatch(unfenced, -1) {
+		if len(match) == 2 {
+			candidates = append(candidates, strings.TrimSpace(match[1]))
+		}
 	}
 
+	for _, candidate := range candidates {
+		if result, err := unmarshalEnrichment(candidate); err == nil {
+			return result, nil
+		}
+	}
+
+	for _, source := range []string{unfenced, raw} {
+		for idx := 0; idx < len(source); idx++ {
+			if source[idx] != '{' {
+				continue
+			}
+			object, ok := scanJSONObject(source, idx)
+			if !ok {
+				continue
+			}
+			if result, err := unmarshalEnrichment(object); err == nil {
+				return result, nil
+			}
+		}
+	}
+
+	return nil, fmt.Errorf("no valid JSON object found in AI response")
+}
+
+func unmarshalEnrichment(candidate string) (*EnrichmentResult, error) {
+	candidate = strings.TrimSpace(candidate)
+	if candidate == "" {
+		return nil, fmt.Errorf("empty JSON candidate")
+	}
+
+	var result EnrichmentResult
+	if err := json.Unmarshal([]byte(candidate), &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// scanJSONObject returns the balanced JSON object starting at start, honoring
+// string literals and escapes so braces inside strings do not end the object.
+func scanJSONObject(source string, start int) (string, bool) {
 	depth := 0
-	end := -1
-	for idx := start; idx < len(raw); idx++ {
-		switch raw[idx] {
+	inString := false
+	escaped := false
+
+	for idx := start; idx < len(source); idx++ {
+		char := source[idx]
+
+		if inString {
+			if escaped {
+				escaped = false
+				continue
+			}
+			switch char {
+			case '\\':
+				escaped = true
+			case '"':
+				inString = false
+			}
+			continue
+		}
+
+		switch char {
+		case '"':
+			inString = true
 		case '{':
 			depth++
 		case '}':
 			depth--
 			if depth == 0 {
-				end = idx + 1
-				break
+				return source[start : idx+1], true
 			}
 		}
-		if end > 0 {
-			break
-		}
 	}
 
-	if end == -1 {
-		return nil, fmt.Errorf("unclosed JSON object in response")
-	}
-
-	jsonStr := raw[start:end]
-	var result EnrichmentResult
-	if err := json.Unmarshal([]byte(jsonStr), &result); err != nil {
-		return nil, fmt.Errorf("parse JSON: %w", err)
-	}
-	return &result, nil
+	return "", false
 }
 
 // ValidateResponse checks that all required fields are present and non-empty.
@@ -150,36 +200,4 @@ func NormalizeTags(tags []string, synonyms map[string]string) []string {
 		}
 	}
 	return normalized
-}
-
-// CallClaude invokes `claude -p` as a subprocess with the given prompt and model.
-func CallClaude(prompt string, model string) (string, error) {
-	if _, err := exec.LookPath("claude"); err != nil {
-		return "", fmt.Errorf("claude CLI not found — install from https://docs.anthropic.com/claude-code")
-	}
-
-	cmd := exec.Command("claude", "-p", "--model", model, "--output-format", "text")
-	cmd.Stdin = strings.NewReader(prompt)
-
-	done := make(chan struct{})
-	var output []byte
-	var cmdErr error
-
-	go func() {
-		output, cmdErr = cmd.CombinedOutput()
-		close(done)
-	}()
-
-	select {
-	case <-done:
-		if cmdErr != nil {
-			return "", fmt.Errorf("claude -p failed: %w\noutput: %s", cmdErr, string(output))
-		}
-		return string(output), nil
-	case <-time.After(120 * time.Second):
-		if cmd.Process != nil {
-			cmd.Process.Kill()
-		}
-		return "", fmt.Errorf("claude -p timed out after 120s")
-	}
 }
