@@ -152,3 +152,27 @@ func TestValidateCategory(t *testing.T) {
 		t.Errorf("unknown category: got %q, %q", category, suggested)
 	}
 }
+
+func TestParseResponseWithReasoningAndBracesInString(t *testing.T) {
+	raw := `<think>reasoning with {ignored: true}</think>Here is the result:
+{"summary":"Use {braces} safely.","category":"security","tags":["security"],"key_points":["Point one"],"content_type":"Article"}`
+
+	result, err := ParseResponse(raw)
+	if err != nil {
+		t.Fatalf("ParseResponse: %v", err)
+	}
+	if result.Summary != "Use {braces} safely." {
+		t.Errorf("Summary = %q", result.Summary)
+	}
+}
+
+func TestParseResponsePlainFenceAndPreamble(t *testing.T) {
+	raw := "Some preamble\n```\n{\"summary\":\"Fenced.\",\"category\":\"security\",\"tags\":[\"security\"],\"key_points\":[\"One\"],\"content_type\":\"Article\"}\n```\ntrailing text"
+	result, err := ParseResponse(raw)
+	if err != nil {
+		t.Fatalf("ParseResponse: %v", err)
+	}
+	if result.Summary != "Fenced." {
+		t.Errorf("Summary = %q", result.Summary)
+	}
+}

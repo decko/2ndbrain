@@ -1,9 +1,11 @@
 package cmd
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -16,8 +18,6 @@ import (
 	"github.com/decko/2ndbrain/internal/taxonomy"
 )
 
-const defaultEnrichModel = "claude-sonnet-5"
-
 var modelFlag string
 
 var enrichCmd = &cobra.Command{
@@ -29,30 +29,63 @@ var enrichCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(enrichCmd)
-	enrichCmd.Flags().StringVar(&modelFlag, "model", "", "AI model (default: claude-sonnet-5)")
+	enrichCmd.PersistentFlags().StringVar(&modelFlag, "model", "", "AI model (or enrich_model in config)")
 }
 
-func resolveModel() string {
-	if modelFlag != "" {
-		return modelFlag
+func resolveEnrichOptions() (enrich.ChatOptions, error) {
+	options := enrich.ChatOptions{}
+
+	cfg, err := config.LoadFrom(configDir)
+	if err != nil {
+		return options, fmt.Errorf("load config: %w", err)
 	}
+	if cfg != nil {
+		options.Model = cfg.EnrichModel
+		options.BaseURL = cfg.EnrichBaseURL
+		options.APIKeyEnv = cfg.EnrichAPIKeyEnv
+		if cfg.EnrichTimeoutSeconds > 0 {
+			options.Timeout = time.Duration(cfg.EnrichTimeoutSeconds) * time.Second
+		}
+	}
+
 	if envModel := os.Getenv("ENRICH_MODEL"); envModel != "" {
-		return envModel
+		options.Model = envModel
 	}
-	cfg, err := config.Load()
-	if err == nil && cfg != nil && cfg.EnrichModel != "" {
-		return cfg.EnrichModel
+	if envBaseURL := os.Getenv("ENRICH_BASE_URL"); envBaseURL != "" {
+		options.BaseURL = envBaseURL
 	}
-	return defaultEnrichModel
+	if envAPIKeyEnv := os.Getenv("ENRICH_API_KEY_ENV"); envAPIKeyEnv != "" {
+		options.APIKeyEnv = envAPIKeyEnv
+	}
+	if envTimeout := os.Getenv("ENRICH_TIMEOUT_SECONDS"); envTimeout != "" {
+		seconds, err := strconv.Atoi(envTimeout)
+		if err != nil || seconds <= 0 {
+			return options, fmt.Errorf("ENRICH_TIMEOUT_SECONDS must be a positive integer, got %q", envTimeout)
+		}
+		options.Timeout = time.Duration(seconds) * time.Second
+	}
+
+	if modelFlag != "" {
+		options.Model = modelFlag
+	}
+
+	if strings.TrimSpace(options.Model) == "" {
+		return options, fmt.Errorf("AI model not configured — set --model, ENRICH_MODEL, or enrich_model in %s", filepath.Join(configDir, "config.yaml"))
+	}
+
+	return options, nil
 }
 
 func runEnrich(command *cobra.Command, args []string) error {
-	filePath := args[0]
-	model := resolveModel()
-	return enrichFile(filePath, model)
+	options, err := resolveEnrichOptions()
+	if err != nil {
+		return err
+	}
+	return enrichFile(command.Context(), args[0], options)
 }
 
-func enrichFile(filePath string, model string) error {
+func enrichFile(ctx context.Context, filePath string, options enrich.ChatOptions) error {
+	model := options.Model
 	data, err := os.ReadFile(filePath)
 	if err != nil {
 		return fmt.Errorf("read %s: %w", filePath, err)
@@ -95,9 +128,9 @@ func enrichFile(filePath string, model string) error {
 	prompt := enrich.BuildPrompt(doc.Title, doc.Resource, extractedContent, tax.Categories, tax.Tags)
 
 	log.Info("Enriching", "file", filepath.Base(filePath), "model", model, "words", wordCount)
-	rawResponse, err := enrich.CallClaude(prompt, model)
+	rawResponse, err := enrich.CompleteChat(ctx, prompt, options)
 	if err != nil {
-		return fmt.Errorf("claude: %w", err)
+		return err
 	}
 
 	result, err := enrich.ParseResponse(rawResponse)

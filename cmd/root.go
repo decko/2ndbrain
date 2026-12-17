@@ -31,7 +31,7 @@ var rootCmd = &cobra.Command{
 		}
 
 		if !command.Flags().Changed("knowledge-dir") {
-			cfg, err := config.Load()
+			cfg, err := config.LoadFrom(configDir)
 			if err != nil {
 				return fmt.Errorf("load config: %w", err)
 			}
