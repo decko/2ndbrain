@@ -19,11 +19,13 @@ var enrichAllCmd = &cobra.Command{
 
 func init() {
 	enrichCmd.AddCommand(enrichAllCmd)
-	enrichAllCmd.Flags().StringVar(&modelFlag, "model", "", "AI model (default: claude-sonnet-5)")
 }
 
 func runEnrichAll(command *cobra.Command, args []string) error {
-	model := resolveModel()
+	options, err := resolveEnrichOptions()
+	if err != nil {
+		return err
+	}
 
 	absKnowledgeDir, err := filepath.Abs(knowledgeDir)
 	if err != nil {
@@ -76,7 +78,7 @@ func runEnrichAll(command *cobra.Command, args []string) error {
 		return nil
 	}
 
-	log.Info("Files to enrich", "count", len(filesToEnrich), "model", model)
+	log.Info("Files to enrich", "count", len(filesToEnrich), "model", options.Model)
 
 	enriched := 0
 	failed := 0
@@ -84,7 +86,14 @@ func runEnrichAll(command *cobra.Command, args []string) error {
 		relPath, _ := filepath.Rel(absKnowledgeDir, filePath)
 		fmt.Printf("\n[%d/%d] %s\n", idx+1, len(filesToEnrich), relPath)
 
-		if err := enrichFile(filePath, model); err != nil {
+		if err := command.Context().Err(); err != nil {
+			return fmt.Errorf("enrich all: %w", err)
+		}
+
+		if err := enrichFile(command.Context(), filePath, options); err != nil {
+			if command.Context().Err() != nil {
+				return fmt.Errorf("enrich all: %w", command.Context().Err())
+			}
 			log.Error("Failed", "error", err)
 			failed++
 			continue

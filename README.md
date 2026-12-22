@@ -69,7 +69,10 @@ Configuration lives in `.2ndbrain/` (project-local, takes precedence) or `~/.2nd
 
 ```yaml
 knowledge_dir: /path/to/knowledge
-enrich_model: claude-haiku-4-5-20251001
+enrich_model: gpt-4o-mini
+enrich_base_url: https://api.openai.com/v1
+enrich_api_key_env: OPENAI_API_KEY
+# enrich_timeout_seconds: 120
 ```
 
 ### `.2ndbrain/ingestion-rules.yaml`
@@ -84,7 +87,10 @@ Tag vocabulary, categories, and synonym mappings.
 
 - **Go 1.21+** for building from source
 - **yt-dlp** (optional) for YouTube transcript extraction
-- **Claude CLI** (optional) for AI enrichment (`enrich` command)
+- An **OpenAI-compatible API** for AI enrichment (`enrich` command).
+  - Config: `enrich_model`, `enrich_base_url` (default `https://api.openai.com/v1`), `enrich_api_key_env` (default `OPENAI_API_KEY`), and optional `enrich_timeout_seconds` (default `120`).
+  - Environment variables: `ENRICH_MODEL`, `ENRICH_BASE_URL`, `ENRICH_API_KEY_ENV`, `ENRICH_TIMEOUT_SECONDS`.
+  - API keys are read only from the environment variable named by `enrich_api_key_env`; accepted values are `OPENAI_API_KEY`, `$OPENAI_API_KEY`, or `${OPENAI_API_KEY}`. `enrich_api_key_env: none` disables authentication for local endpoints such as Ollama (`http://localhost:11434/v1`). Do not put the key value itself in `config.yaml`.
 
 ## License
 
